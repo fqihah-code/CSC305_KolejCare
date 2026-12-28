@@ -1,4 +1,3 @@
-# CSC305_KolejCare
 # KolejCare: University Residential College Room Allocation System
 
 A group project for **CSC305 (Programming Paradigms)** — Semester 202604, Class `RCDCS1104A` (`CDCS110`), UiTM.  
