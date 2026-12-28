@@ -1,0 +1,159 @@
+package KolejCare_Java;
+
+import java.util.Scanner;
+
+public class HostelSystem{
+    //========================================================
+    // MIRRAH PART
+    // private static final int MAX = 100;
+    // private HostelResident[] residents = new HostelResident[MAX];
+    // private int residentCount = 0;
+    // private String fileName = "residents.txt";
+    // private Scanner sc = new Scanner(System.in);
+    //========================================================
+
+    //========================================================
+    // HARRIS PART
+    // private int findResidentIndex(String studentID)
+    //========================================================
+
+    public void addResident(){
+        if(residentCount >= MAX){
+            System.out.println("\n  [!] Storage full! Maximum limit of " + MAX + " residents reached.");
+            return;
+        }
+
+        System.out.println("\n+------------------------------------------------------+");
+        System.out.println("|                ADD NEW RESIDENT RECORD               |");
+        System.out.println("+------------------------------------------------------+");
+
+        //1. studentID
+        String studentID;
+        while(true){
+            System.out.printf("  %-22s : ", "Student ID");
+            studentID = sc.nextLine().trim();
+            if (studentID.isEmpty()){
+                System.out.println("  [!] Student ID cannot be empty. Please try again.");
+            }
+            else if (findResidentIndex(studentID) != -1){
+                System.out.println("  [!] Student ID '" + studentID + "' already exists. Enter another ID.");
+            }
+            else{
+                break;
+            }
+        }
+
+        //2. full name
+        String name;
+        do{
+            System.out.printf("  %-22s : ", "Full Name");
+            name = sc.nextLine().trim();
+            if (name.isEmpty()){
+                System.out.println("  [!] Name cannot be empty. Please try again.");
+            }
+        }
+        while(name.isEmpty());
+
+        //3. room number
+        String roomNo;
+        do{
+            System.out.printf("  %-22s : ", "Room Number (ex: B-204)");
+            roomNo = sc.nextLine().trim();
+            if (roomNo.isEmpty()){
+                System.out.println("  [!] Room number cannot be empty. Please try again.");
+            }
+        }
+        while(roomNo.isEmpty());
+
+        //4. room capacity
+        int roomCapacity;
+        while (true){
+            System.out.printf("  %-22s : ", "Room Type [3/4]");
+            try{
+                roomCapacity = Integer.parseInt(sc.nextLine().trim());
+                if (roomCapacity == 3 || roomCapacity == 4){
+                    break;
+                }
+                System.out.println("  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00).");
+            }
+            catch (NumberFormatException e){
+                System.out.println("  [!] Invalid input! Please enter a number (3 or 4).");
+            }
+        }
+
+        //5. appliance quantity
+        int applianceQty;
+        while (true){
+            System.out.printf("  %-22s : ", "Appliance Qty");
+            try{
+                applianceQty = Integer.parseInt(sc.nextLine().trim());
+                if (applianceQty >= 0){
+                    break;
+                }
+                System.out.println("  [!] Invalid input! Enter 0 or a positive number.");
+            }
+            catch (NumberFormatException e){
+                System.out.println("  [!] Invalid input! Please enter a whole number.");
+            }
+        }
+
+        //6. appliance type & brand
+        String applianceType = "None";
+        String applianceBrand = "None";
+        if (applianceQty > 0){
+            System.out.printf("  %-22s : ", "Appliance Type");
+            applianceType = sc.nextLine().trim();
+            if (applianceType.isEmpty()) applianceType = "N/A";
+
+            System.out.printf("  %-22s : ", "Appliance Brand");
+            applianceBrand = sc.nextLine().trim();
+            if (applianceBrand.isEmpty()) applianceBrand = "N/A";
+        }
+
+        //7. subclass object using 7 argument constructor
+        HostelResident newResident;
+        double baseFee;
+
+        if (roomCapacity == 3) {
+            TripleRoomResident triple = new TripleRoomResident(
+                studentID, name, roomNo, roomCapacity, applianceType, applianceBrand, applianceQty
+            );
+            baseFee = triple.getBaseRoomFee();
+            newResident = triple;
+        } else {
+            QuadRoomResident quad = new QuadRoomResident(
+                studentID, name, roomNo, roomCapacity, applianceType, applianceBrand, applianceQty
+            );
+            baseFee = quad.getBaseRoomFee();
+            newResident = quad;
+        }
+
+        residents[residentCount] = newResident;
+        residentCount++;
+
+        double applianceFee = applianceQty * 10.00;
+
+        System.out.println("\n+------------------------------------------------------+");
+        System.out.println("|         [OK] RESIDENT REGISTERED SUCCESSFULLY        |");
+        System.out.println("+------------------------------------------------------+");
+        System.out.printf("  %-22s : %s%n", "Student ID", newResident.getStudentID());
+        System.out.printf("  %-22s : %s%n", "Full Name", newResident.getName());
+        System.out.printf("  %-22s : %s (%s)%n", "Room Allocation", newResident.getRoomNo(), newResident.getRoomCategory());
+        System.out.printf("  %-22s : %s (%s) x %d%n", "Electrical Appliance", newResident.getApplianceType(), newResident.getApplianceBrand(), newResident.getApplianceQty());
+        System.out.println("  ------------------------------------------------------");
+        System.out.printf("  %-22s : RM %7.2f%n", "Base Room Fee", baseFee);
+        System.out.printf("  %-22s : RM %7.2f (%d x RM10.00)%n", "Appliance Charge", applianceFee, applianceQty);
+        System.out.printf("  %-22s : RM %7.2f%n", "TOTAL SEMESTER FEE", newResident.calculateHostelFee());
+        System.out.println("+------------------------------------------------------+");
+    }
+
+    //========================================================
+    // HARRIS PART
+    // searchResident(), updateResident(), deleteResident()
+    //========================================================
+
+    //========================================================
+    // MIRRAH PART
+    // generateReport(), saveToFile(), loadFromFile(), main(String[] args)
+    //========================================================
+}
