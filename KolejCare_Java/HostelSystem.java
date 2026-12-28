@@ -57,7 +57,7 @@ public class HostelSystem{
         //3. room number
         String roomNo;
         do{
-            System.out.printf("  %-22s : ", "Room Number (ex: B-204)");
+            System.out.printf("  %-22s : ", "Room No (ex: B-204)");
             roomNo = sc.nextLine().trim();
             if (roomNo.isEmpty()){
                 System.out.println("  [!] Room number cannot be empty. Please try again.");
@@ -114,13 +114,14 @@ public class HostelSystem{
         HostelResident newResident;
         double baseFee;
 
-        if (roomCapacity == 3) {
+        if (roomCapacity == 3){
             TripleRoomResident triple = new TripleRoomResident(
                 studentID, name, roomNo, roomCapacity, applianceType, applianceBrand, applianceQty
             );
             baseFee = triple.getBaseRoomFee();
             newResident = triple;
-        } else {
+        }
+        else{
             QuadRoomResident quad = new QuadRoomResident(
                 studentID, name, roomNo, roomCapacity, applianceType, applianceBrand, applianceQty
             );

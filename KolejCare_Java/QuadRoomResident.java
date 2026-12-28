@@ -28,6 +28,6 @@ public class QuadRoomResident extends HostelResident{
     }
 
     public String getRoomCategory(){
-        return "4 Person Room";
+        return "4-Person Room";
     }
 }

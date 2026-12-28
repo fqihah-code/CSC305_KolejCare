@@ -28,6 +28,6 @@ public class TripleRoomResident extends HostelResident{
     }
 
     public String getRoomCategory(){
-        return "3 Person Room";
+        return "3-Person Room";
     }
 }
