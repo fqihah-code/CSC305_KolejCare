@@ -14,7 +14,14 @@ public class HostelSystem{
 
     //========================================================
     // HARRIS PART
-    // private int findResidentIndex(String studentID)
+    private int findResidentIndex(String studentID){
+        for(int i = 0; i < residentCount; i++){
+            if(residents[i].getStudentID().equals(studentID)){
+                return i;
+            }
+        }
+        return -1;
+    }
     //========================================================
 
     public void addResident(){
@@ -150,7 +157,123 @@ public class HostelSystem{
 
     //========================================================
     // HARRIS PART
-    // searchResident(), updateResident(), deleteResident()
+    // searchResident()
+    public void searchResident(){
+        String id;
+
+        System.out.print("Enter Student ID to search: ");
+        id = sc.nextLine().trim();
+
+        int i = findResidentIndex(id);
+
+        if(i == -1){
+            System.out.println(" [!] Resident not found.");
+            return;
+        }
+
+        System.out.println(residents[i].toString());
+    }
+
+    // updateResident()
+    public void updateResident(){
+        String id;
+
+        System.out.print("Enter Student ID to update: ");
+        id = sc.nextLine().trim();
+
+        int i = findResidentIndex(id);
+
+        if(i == -1){
+            System.out.println(" [!] Resident not found.");
+            return;
+        }
+
+        System.out.println(" [1] Room Number");
+        System.out.println(" [2] Room Type");
+        System.out.println(" [3] Appliance Details");
+        System.out.print(" Enter choice [1-3] : ");
+        String choice = sc.nextLine().trim();
+
+        //updating room no
+        if(choice.equals("1")){
+            String room;
+            System.out.print("New Room No: ");
+            room = sc.nextLine().trim();
+
+            if(room.isEmpty()){
+                System.out.println("  [!] Room number cannot be empty. Please try again.");
+                return;
+            }
+            residents[i].setRoomNo(room);
+        }
+
+        //updating room capacity
+        else if(choice.equals("2")){
+            int capacity;
+            System.out.print("New Room Type [3/4]: ");
+            try{
+                capacity = Integer.parseInt(sc.nextLine().trim());
+            }
+            catch(NumberFormatException e){
+                System.out.println("  [!] Invalid input! Please enter a number (3 or 4).");
+                return;
+            }
+
+            if(capacity != 3 && capacity != 4){
+                System.out.println("  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00).");
+                return;
+            }
+
+            HostelResident old = residents[i];
+            if(capacity == 3){
+                residents[i] = new TripleRoomResident(old.getStudentID(), old.getName(), old.getRoomNo(), capacity, old.getApplianceType(), old.getApplianceBrand(), old.getApplianceQty());
+            }
+            else{
+                residents[i] = new QuadRoomResident(old.getStudentID(), old.getName(), old.getRoomNo(), capacity, old.getApplianceType(), old.getApplianceBrand(), old.getApplianceQty());
+            }
+        }
+
+        //updating appliance details
+        else if(choice.equals("3")){
+            int qty;
+            System.out.print("New Appliance Qty : ");
+            try{
+                qty = Integer.parseInt(sc.nextLine().trim());
+            }
+            catch(NumberFormatException e){
+                System.out.println("  [!] Invalid input! Please enter a whole number.");
+                return;
+            }
+
+            if(qty < 0){
+                System.out.println("  [!] Invalid input! Enter 0 or a positive number.");
+                return;
+            }
+
+            String type = "None";
+            String brand = "None";
+            if(qty > 0){
+                System.out.print("New Appliance Type: ");
+                type = sc.nextLine().trim();
+                if(type.isEmpty()) type = "N/A";
+
+                System.out.print("New Appliance Brand: ");
+                brand = sc.nextLine().trim();
+                if(brand.isEmpty()) brand = "N/A";
+            }
+
+            residents[i].setApplianceType(type);
+            residents[i].setApplianceBrand(brand);
+            residents[i].setApplianceQty(qty);
+        }
+
+        else{
+            System.out.println(" [!] Invalid choice.");
+            return;
+        }
+
+        System.out.printf(" [OK] Record Updated. New Total Fee : RM %.2f%n", residents[i].calculateHostelFee());
+    }
     //========================================================
 
     //========================================================
