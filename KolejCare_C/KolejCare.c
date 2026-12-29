@@ -172,7 +172,159 @@ void addResident(void){
 
 //===========================================================================
     // HARRIS PART
-    // findResidentIndex(), searchResident(), updateResident(), deleteResident()
+    // 8. findResidentIndex()
+    int findResidentIndex(char studentID[]){
+        for(int i = 0; i < residentCount; i++){
+            if(strcmp(residents[i].studentID, studentID) == 0){
+                return i; //found: return the index
+            }
+        }
+        return -1; //not found
+    }
+
+    // 9. searchResident()
+    void searchResident(void){
+        char id[15];
+
+        printf("Enter Student ID to Search : ");
+        readLine(id, sizeof(id));
+
+        int i = findResidentIndex(id);
+
+        if(i == -1){
+            printf(" [!] Resident not found. \n");
+            return;
+        }
+
+        printf(" %-22s : %s\n", "Student ID", residents[i].studentID);
+        printf(" %-22s : %s\n", "Full Name", residents[i].name);
+        printf(" %-22s : %s\n", "Room No", residents[i].roomNo);
+        printf(" %-22s : %d-Person\n", "Room Type", residents[i].roomCapacity);
+        printf(" %-22s : %d\n", "Appliance Quantity", residents[i].applianceQty);
+        printf(" %-22s : %s\n", "Appliance Type", residents[i].applianceType);
+        printf(" %-22s : %s\n", "Appliance Brand", residents[i].applianceBrand);
+        printf(" %-22s : RM %.2f\n", "Total Fee", residents[i].totalFee);
+    }
+
+    // 10. updateResident()
+    void updateResident(void){
+        char id[15];
+
+        printf("Enter Student ID to update: ");
+        readLine(id, sizeof(id));
+
+        //find a match
+        int i = findResidentIndex(id);
+        if(i == -1){
+            printf(" [!] Resident not found.\n");
+            return;
+        }
+
+        //if students record exist
+        int choice = 0;
+        printf("\n Updating record of %s\n", residents[i].name);
+        printf(" [1] Room Number\n");
+        printf(" [2] Room Type\n");
+        printf(" [3] Appliance Details\n");
+        printf(" Enter choice [1-3] : ");
+        if(scanf("%d", &choice) != 1) choice = 0;
+        clearInputBuffer();
+
+        // [1] update room number
+        if(choice == 1){
+            char room[10];
+            printf("New Room No : ");
+            readLine(room, sizeof(room));
+            if(strlen(room) == 0){
+                printf("  [!] Room number cannot be empty. Please try again.\n");
+                return;
+            }
+            strcpy(residents[i].roomNo, room);
+        }
+        // [2] update room capacity
+        else if(choice == 2){
+            int capacity = 0;
+            printf("New Room Type [3/4] : ");
+            if(scanf("%d", &capacity) != 1) capacity = 0;
+            clearInputBuffer();
+
+            if(capacity != 3 && capacity != 4){
+                printf("  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00).\n");
+                return;
+            }
+            residents[i].roomCapacity = capacity;
+        }
+
+        // [3] updating appliance details
+        else if(choice == 3){
+            int qty = -1;
+            printf("New Appliance Quantity : ");
+            if(scanf("%d", &qty) != 1) qty = -1;
+            clearInputBuffer();
+            if(qty < 0){
+                printf("  [!] Invalid input! Enter 0 or a positive number.\n");
+                return;
+            }
+            residents[i].applianceQty = qty;
+
+            // [3] updating type & brand
+            if(qty == 0){
+                strcpy(residents[i].applianceType, "None");
+                strcpy(residents[i].applianceBrand, "None");
+            }
+            else{
+                printf("New Appliance Type : ");
+                readLine(residents[i].applianceType, sizeof(residents[i].applianceType));
+                if(strlen(residents[i].applianceType) == 0) strcpy(residents[i].applianceType, "N/A");
+
+                printf("New Appliance Brand : ");
+                readLine(residents[i].applianceBrand, sizeof(residents[i].applianceBrand));
+                if(strlen(residents[i].applianceBrand) == 0) strcpy(residents[i].applianceBrand, "N/A");
+            }
+        }
+        else{
+            //if use input invalid choice
+            printf(" [!] Invalid Choice.\n");
+            return;
+        }
+
+        // [4] re-calculate new total fee
+        residents[i].totalFee = calculateHostelFee(residents[i].roomCapacity, residents[i].applianceQty);
+        printf(" [OK] Record Updated. New Total Fee : RM %.2f\n", residents[i].totalFee);
+    }
+
+    // 11. deleteResident()
+    void deleteResident(void){
+        char id[15];
+
+        printf("Enter Student ID to delete: ");
+        readLine(id, sizeof(id));
+
+        int i = findResidentIndex(id);
+        if(i == -1){
+            printf(" [!] Resident not found.\n");
+            return;
+        }
+
+        //input user decision
+        char confirm[5];
+        printf(" Delete %s (%s)? [Y/N] : ", residents[i].name, residents[i].studentID);
+        readLine(confirm, sizeof(confirm));
+
+        //if cancel deletion
+        if(confirm[0] != 'Y' && confirm[0] != 'y'){
+            printf(" Delete cancelled.\n");
+            return;
+        }
+
+        //if proceed deletion
+        for(int j = i; j < residentCount - 1; j++){
+            residents[j] = residents[j + 1];
+        }
+        residentCount--;
+
+        printf(" [OK] Resident deleted.\n");
+    }
     //===========================================================================
 
     //===========================================================================
