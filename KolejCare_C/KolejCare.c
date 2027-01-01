@@ -331,6 +331,107 @@ void addResident(void){
     // MIRRAH PART
     // generateReport(), saveToFile(), loadFromFile()
     //===========================================================================
+    void generateReport(void){
+        if(residentCount == 0){
+            printf("\n [!] No resident records available to generate report.\n");
+            return;
+        }
+
+        int i;
+        int tripleCount = 0;
+        int quadCount = 0; 
+        int totalAppliance = 0;
+        float totalRevenue = 0.0f;
+
+        printf("\n+----------------------------------------------------------------------------------------------+\n");
+printf("|                              KOLEJCARE COLLEGE SUMMARY REPORT                                |\n");
+printf("+----------------------------------------------------------------------------------------------+\n");
+printf("| %-12s | %-20s | %-8s | %-6s | %-15s | %-3s | %-10s |\n",
+       "Student ID", "Full Name", "Room No", "Type", "Appliance", "Qty", "Total Fee");
+printf("+----------------------------------------------------------------------------------------------+\n");
+        
+        for(i=0; i < residentCount; i++){
+            if(residents[i].roomCapacity == 3){
+                 tripleCount++;
+             } else{
+                 quadCount++;
+            } 
+            totalAppliance += residents[i].applianceQty;
+            totalRevenue += residents[i].totalFee;
+
+            printf("| %-12s | %-20.20s | %-8s | %d-Pax  | %-15.15s | %-3d | RM %7.2f |\n",
+                   residents[i].studentID, 
+                   residents[i].name, 
+                   residents[i].roomNo,
+                   residents[i].roomCapacity, 
+                   residents[i].applianceType,
+                   residents[i].applianceQty, 
+                   residents[i].totalFee);
+        }
+        
+        printf("+----------------------------------------------------------------------------------------------+\n");
+        printf("  Total Residents             : %d\n", residentCount);
+        printf("  Triple Room Residents (315) : %d\n", tripleCount);
+        printf("  Quad Room Residents (210)   : %d\n", quadCount);
+        printf("  Total Appliances            : %d\n", totalAppliance);
+        printf("  Total Revenue               : RM %.2f\n", totalRevenue);
+        printf("+----------------------------------------------------------------------------------------------+\n");
+    }
+
+    void saveToFile(void){
+        FILE *file = fopen("residents.txt", "w");
+        if(file == NULL){
+            printf(" [!] Error: Could not open residents.txt for saving.\n");
+            return;
+        }
+
+        int i;
+        for(i = 0; i < residentCount; i++){
+            fprintf(file, "%s|%s|%s|%d|%s|%s|%d|%.2f\n",
+                    residents[i].studentID,
+                    residents[i].name,
+                    residents[i].roomNo,
+                    residents[i].roomCapacity,
+                    residents[i].applianceType,
+                    residents[i].applianceBrand,
+                    residents[i].applianceQty,
+                    residents[i].totalFee);
+        }
+
+        fclose(file);
+        printf("\n [OK] %d Resident records saved to 'residents.txt'.\n", residentCount);
+    }
+
+    void loadFromFile(void){
+        FILE *file = fopen("residents.txt", "r");
+        if(file == NULL){
+            printf("\n [!] No existing resident records found. Starting fresh.\n");
+            return;
+        }
+
+        char line[256];
+        residentCount = 0;
+
+        while(fgets(line, sizeof(line), file) != NULL && residentCount < MAX){
+            struct Resident r;
+            if(sscanf(line, "%14[^|]|%49[^|]|%9[^|]|%d|%29[^|]|%29[^|]|%d|%f",
+                   r.studentID,
+                   r.name,
+                   r.roomNo,
+                   &r.roomCapacity,
+                   r.applianceType,
+                   r.applianceBrand,
+                   &r.applianceQty,
+                   &r.totalFee) == 8){
+                r.totalFee = calculateHostelFee(r.roomCapacity, r.applianceQty); //recalculate fee to ensure consistency
+                residents[residentCount] = r;
+                residentCount++;
+            }
+        }
+
+        fclose(file);
+        printf("\n [OK] Loaded %d Resident records from 'residents.txt'.\n", residentCount);
+    }
 
 int main(void){
     int choice = 0;
