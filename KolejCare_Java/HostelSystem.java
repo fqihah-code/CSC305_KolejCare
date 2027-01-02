@@ -4,6 +4,11 @@ import java.util.Scanner;
 import java.io.*;
 
 public class HostelSystem {
+    // Terminal colours
+    private static final String RED = "\u001B[1;31m";
+    private static final String GREEN = "\u001B[1;32m";
+    private static final String RESET = "\u001B[0m";
+
     // ========================================================
     // MIRRAH PART
     private static final int MAX = 100;
@@ -27,7 +32,7 @@ public class HostelSystem {
 
     public void addResident() {
         if (residentCount >= MAX) {
-            System.out.println("\n  [!] Storage full! Maximum limit of " + MAX + " residents reached.");
+            System.out.println("\n" + RED + "  [!] Storage full! Maximum limit of " + MAX + " residents reached." + RESET + "\n");
             return;
         }
 
@@ -41,9 +46,9 @@ public class HostelSystem {
             System.out.printf("  %-22s : ", "Student ID");
             studentID = sc.nextLine().trim();
             if (studentID.isEmpty()) {
-                System.out.println("  [!] Student ID cannot be empty. Please try again.");
+                System.out.println("\n" + RED + "  [!] Student ID cannot be empty. Please try again." + RESET + "\n");
             } else if (findResidentIndex(studentID) != -1) {
-                System.out.println("  [!] Student ID '" + studentID + "' already exists. Enter another ID.");
+                System.out.println("\n" + RED + "  [!] Student ID '" + studentID + "' already exists. Enter another ID." + RESET + "\n");
             } else {
                 break;
             }
@@ -55,7 +60,7 @@ public class HostelSystem {
             System.out.printf("  %-22s : ", "Full Name");
             name = sc.nextLine().trim();
             if (name.isEmpty()) {
-                System.out.println("  [!] Name cannot be empty. Please try again.");
+                System.out.println("\n" + RED + "  [!] Name cannot be empty. Please try again." + RESET + "\n");
             }
         } while (name.isEmpty());
 
@@ -65,7 +70,7 @@ public class HostelSystem {
             System.out.printf("  %-22s : ", "Room No (ex: B-204)");
             roomNo = sc.nextLine().trim();
             if (roomNo.isEmpty()) {
-                System.out.println("  [!] Room number cannot be empty. Please try again.");
+                System.out.println("\n" + RED + "  [!] Room number cannot be empty. Please try again." + RESET + "\n");
             }
         } while (roomNo.isEmpty());
 
@@ -78,9 +83,9 @@ public class HostelSystem {
                 if (roomCapacity == 3 || roomCapacity == 4) {
                     break;
                 }
-                System.out.println("  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00).");
+                System.out.println("\n" + RED + "  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00)." + RESET + "\n");
             } catch (NumberFormatException e) {
-                System.out.println("  [!] Invalid input! Please enter a number (3 or 4).");
+                System.out.println("\n" + RED + "  [!] Invalid input! Please enter a number (3 or 4)." + RESET + "\n");
             }
         }
 
@@ -93,9 +98,9 @@ public class HostelSystem {
                 if (applianceQty >= 0) {
                     break;
                 }
-                System.out.println("  [!] Invalid input! Enter 0 or a positive number.");
+                System.out.println("\n" + RED + "  [!] Invalid input! Enter 0 or a positive number." + RESET + "\n");
             } catch (NumberFormatException e) {
-                System.out.println("  [!] Invalid input! Please enter a whole number.");
+                System.out.println("\n" + RED + "  [!] Invalid input! Please enter a whole number." + RESET + "\n");
             }
         }
 
@@ -152,7 +157,7 @@ public class HostelSystem {
         double applianceFee = applianceQty * 10.00;
 
         System.out.println("\n+------------------------------------------------------+");
-        System.out.println("|         [OK] RESIDENT REGISTERED SUCCESSFULLY        |");
+        System.out.println(GREEN + "|         [OK] RESIDENT REGISTERED SUCCESSFULLY        |" + RESET);
         System.out.println("+------------------------------------------------------+");
         System.out.printf("  %-22s : %s%n", "Student ID", newResident.getStudentID());
         System.out.printf("  %-22s : %s%n", "Full Name", newResident.getName());
@@ -173,47 +178,47 @@ public class HostelSystem {
     public void searchResident() {
         String id;
 
-        System.out.print("Enter Student ID to search: ");
+        System.out.print("\n  Enter Student ID to search: ");
         id = sc.nextLine().trim();
 
         int i = findResidentIndex(id);
 
         if (i == -1) {
-            System.out.println(" [!] Resident not found.");
+            System.out.println("\n" + RED + "  [!] Resident not found." + RESET);
             return;
         }
 
-        System.out.println(residents[i].toString());
+        System.out.println("\n" + residents[i].toString());
     }
 
     // updateResident()
     public void updateResident() {
         String id;
 
-        System.out.print("Enter Student ID to update: ");
+        System.out.print("\n  Enter Student ID to update: ");
         id = sc.nextLine().trim();
 
         int i = findResidentIndex(id);
 
         if (i == -1) {
-            System.out.println(" [!] Resident not found.");
+            System.out.println("\n" + RED + "  [!] Resident not found." + RESET);
             return;
         }
 
-        System.out.println(" [1] Room Number");
-        System.out.println(" [2] Room Type");
-        System.out.println(" [3] Appliance Details");
-        System.out.print(" Enter choice [1-3] : ");
+        System.out.println("\n  [1] Room Number");
+        System.out.println("  [2] Room Type");
+        System.out.println("  [3] Appliance Details");
+        System.out.print("  Enter choice [1-3] : ");
         String choice = sc.nextLine().trim();
 
         // updating room no
         if (choice.equals("1")) {
             String room;
-            System.out.print("New Room No: ");
+            System.out.print("\n  New Room No: ");
             room = sc.nextLine().trim();
 
             if (room.isEmpty()) {
-                System.out.println("  [!] Room number cannot be empty. Please try again.");
+                System.out.println("\n" + RED + "  [!] Room number cannot be empty. Please try again." + RESET);
                 return;
             }
             residents[i].setRoomNo(room);
@@ -222,16 +227,16 @@ public class HostelSystem {
         // updating room capacity
         else if (choice.equals("2")) {
             int capacity;
-            System.out.print("New Room Type [3/4]: ");
+            System.out.print("\n  New Room Type [3/4]: ");
             try {
                 capacity = Integer.parseInt(sc.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.println("  [!] Invalid input! Please enter a number (3 or 4).");
+                System.out.println("\n" + RED + "  [!] Invalid input! Please enter a number (3 or 4)." + RESET);
                 return;
             }
 
             if (capacity != 3 && capacity != 4) {
-                System.out.println("  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00).");
+                System.out.println("\n" + RED + "  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00)." + RESET);
                 return;
             }
 
@@ -248,16 +253,16 @@ public class HostelSystem {
         // updating appliance details
         else if (choice.equals("3")) {
             int qty;
-            System.out.print("New Appliance Qty : ");
+            System.out.print("\n  New Appliance Qty : ");
             try {
                 qty = Integer.parseInt(sc.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.println("  [!] Invalid input! Please enter a whole number.");
+                System.out.println("\n" + RED + "  [!] Invalid input! Please enter a whole number." + RESET);
                 return;
             }
 
             if (qty < 0) {
-                System.out.println("  [!] Invalid input! Enter 0 or a positive number.");
+                System.out.println("\n" + RED + "  [!] Invalid input! Enter 0 or a positive number." + RESET);
                 return;
             }
 
@@ -297,29 +302,29 @@ public class HostelSystem {
         }
 
         else {
-            System.out.println(" [!] Invalid choice.");
+            System.out.println("\n" + RED + "  [!] Invalid choice." + RESET);
             return;
         }
 
-        System.out.printf(" [OK] Record Updated. New Total Fee : RM %.2f%n", residents[i].calculateHostelFee());
+        System.out.printf("\n" + GREEN + "  [OK] Record Updated. New Total Fee : RM %.2f" + RESET + "%n", residents[i].calculateHostelFee());
     }
 
     // deleteResident()
     public void deleteResident() {
-        System.out.print("Enter Student ID to delete: ");
+        System.out.print("\n  Enter Student ID to delete: ");
         String id = sc.nextLine().trim();
 
         int i = findResidentIndex(id);
         if (i == -1) {
-            System.out.println("  [!] Resident not found.");
+            System.out.println("\n" + RED + "  [!] Resident not found." + RESET);
             return;
         }
 
-        System.out.print("  Delete " + residents[i].getName() + " (" + residents[i].getStudentID() + ")? [Y/N] : ");
+        System.out.print("\n  Delete " + residents[i].getName() + " (" + residents[i].getStudentID() + ")? [Y/N] : ");
         String confirm = sc.nextLine().trim();
 
         if (!confirm.equalsIgnoreCase("Y")) {
-            System.out.println("  Delete cancelled.");
+            System.out.println("\n  Delete cancelled.");
             return;
         }
 
@@ -329,7 +334,7 @@ public class HostelSystem {
         residents[residentCount - 1] = null;
         residentCount--;
 
-        System.out.println("  [OK] Resident deleted.");
+        System.out.println("\n" + GREEN + "  [OK] Resident deleted." + RESET);
     }
     // ========================================================
 
@@ -339,7 +344,7 @@ public class HostelSystem {
     // ========================================================
     public void generateReport() {
         if (residentCount == 0) {
-            System.out.println("\n  [!] No resident records found. Add residents first to generate report.");
+            System.out.println("\n" + RED + "  [!] No resident records found. Add residents first to generate report." + RESET);
             return;
         }
 
@@ -426,9 +431,9 @@ public class HostelSystem {
                 txt.printf("  Total Revenue               : RM %.2f%n", totalRevenue);
                 txt.println(
                         "+----------------------------------------------------------------------------------------------+");
-                System.out.println("  [OK] Summary report saved to 'report.txt'.");
+                System.out.println("\n" + GREEN + "  [OK] Summary report saved to 'report.txt'." + RESET);
             } catch (IOException e) {
-                System.out.println("  [!] Error: Could not save report.txt: " + e.getMessage());
+                System.out.println("\n" + RED + "  [!] Error: Could not save report.txt: " + e.getMessage() + RESET);
             }
         }
     }
@@ -450,16 +455,16 @@ public class HostelSystem {
                         r.calculateHostelFee());
             }
             System.out
-                    .println("\n  [OK] " + residentCount + " resident records saved to " + fileName + " successfully.");
+                    .println("\n" + GREEN + "  [OK] " + residentCount + " resident records saved to " + fileName + " successfully." + RESET);
         } catch (IOException e) {
-            System.out.println("\n  [!] Error saving to file: " + e.getMessage());
+            System.out.println("\n" + RED + "  [!] Error saving to file: " + e.getMessage() + RESET);
         }
     }
 
     public void loadFromFile() {
         File file = new File(fileName);
         if (!file.exists()) {
-            System.out.println("\n  [!] No existing " + fileName + " resident records found. Starting fresh.");
+            System.out.println("\n" + RED + "  [!] No existing " + fileName + " resident records found. Starting fresh." + RESET);
             return;
         }
 
@@ -495,9 +500,9 @@ public class HostelSystem {
                     }
                 }
             }
-            System.out.println("\n  [OK] Loaded " + residentCount + " resident record(s) from " + fileName + ".");
+            System.out.println("\n" + GREEN + "  [OK] Loaded " + residentCount + " resident record(s) from " + fileName + "." + RESET);
         } catch (IOException | NumberFormatException e) {
-            System.out.println("\n  [!] Error loading from file: " + e.getMessage());
+            System.out.println("\n" + RED + "  [!] Error loading from file: " + e.getMessage() + RESET);
         }
     }
 
@@ -522,7 +527,7 @@ public class HostelSystem {
             try {
                 choice = Integer.parseInt(system.sc.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.println("\n  [!] Invalid input! Please enter a number between 1 and 6.");
+                System.out.println("\n" + RED + "  [!] Invalid input! Please enter a number between 1 and 6." + RESET);
                 continue;
             }
 
@@ -547,7 +552,7 @@ public class HostelSystem {
                     System.out.println("\n  Thank you for using KolejCare. Goodbye!\n");
                     break;
                 default:
-                    System.out.println("\n  [!] Invalid choice. Please enter a number between 1 and 6.");
+                    System.out.println("\n" + RED + "  [!] Invalid choice. Please enter a number between 1 and 6." + RESET);
             }
         } while (choice != 6);
     } // closes main()

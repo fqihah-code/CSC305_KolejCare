@@ -1,10 +1,16 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define MAX 100
 #define FEE_TRIPLE 315.00f
 #define FEE_QUAD 210.00f
 #define FEE_ITEM 10.00f
+
+// Terminal colours
+#define RED   "\033[1;31m"
+#define GREEN "\033[1;32m"
+#define RESET "\033[0m"
 
 struct Resident {
     char studentID[15];
@@ -61,7 +67,7 @@ float calculateHostelFee(int roomCapacity, int applianceQty) {
 // Add new resident record with input validation
 void addResident(void) {
     if (residentCount >= MAX) {
-        printf("\n [!] Storage full! Maximum limit of %d residents reached.\n", MAX);
+        printf("\n" RED "  [!] Storage full! Maximum limit of %d residents reached." RESET "\n\n", MAX);
         return;
     }
 
@@ -76,9 +82,9 @@ void addResident(void) {
         printf("  %-22s : ", "Student ID");
         readLine(r.studentID, sizeof(r.studentID));
         if (strlen(r.studentID) == 0) {
-            printf("  [!] Student ID cannot be empty. Please try again.\n");
+            printf("\n" RED "  [!] Student ID cannot be empty. Please try again." RESET "\n\n");
         } else if (findResidentIndex(r.studentID) != -1) {
-            printf("  [!] Student ID '%s' already exists. Enter another ID.\n", r.studentID);
+            printf("\n" RED "  [!] Student ID '%s' already exists. Enter another ID." RESET "\n\n", r.studentID);
         } else {
             break;
         }
@@ -89,7 +95,7 @@ void addResident(void) {
         printf("  %-22s : ", "Full Name");
         readLine(r.name, sizeof(r.name));
         if (strlen(r.name) == 0) {
-            printf("  [!] Name cannot be empty. Please try again.\n");
+            printf("\n" RED "  [!] Name cannot be empty. Please try again." RESET "\n\n");
         }
     } while (strlen(r.name) == 0);
 
@@ -98,7 +104,7 @@ void addResident(void) {
         printf("  %-22s : ", "Room No (ex: B-204)");
         readLine(r.roomNo, sizeof(r.roomNo));
         if (strlen(r.roomNo) == 0) {
-            printf("  [!] Room number cannot be empty. Please try again.\n");
+            printf("\n" RED "  [!] Room number cannot be empty. Please try again." RESET "\n\n");
         }
     } while (strlen(r.roomNo) == 0);
 
@@ -106,7 +112,7 @@ void addResident(void) {
     while (1) {
         printf("  %-22s : ", "Room Type [3/4]");
         if (scanf("%d", &r.roomCapacity) != 1 || (r.roomCapacity != 3 && r.roomCapacity != 4)) {
-            printf("  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00).\n");
+            printf("\n" RED "  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00)." RESET "\n\n");
             clearInputBuffer();
         } else {
             clearInputBuffer();
@@ -118,7 +124,7 @@ void addResident(void) {
     while (1) {
         printf("  %-22s : ", "Appliance Quantity");
         if (scanf("%d", &r.applianceQty) != 1 || r.applianceQty < 0) {
-            printf("  [!] Invalid input! Enter 0 or a positive number.\n");
+            printf("\n" RED "  [!] Invalid input! Enter 0 or a positive number." RESET "\n\n");
             clearInputBuffer();
         } else {
             clearInputBuffer();
@@ -165,7 +171,7 @@ void addResident(void) {
     float applianceFee = r.applianceQty * FEE_ITEM;
 
     printf("\n+------------------------------------------------------+\n");
-    printf("|         [OK] RESIDENT REGISTERED SUCCESSFULLY        |\n");
+    printf(GREEN "|         [OK] RESIDENT REGISTERED SUCCESSFULLY        |" RESET "\n");
     printf("+------------------------------------------------------+\n");
     printf("  %-22s : %s\n", "Student ID", r.studentID);
     printf("  %-22s : %s\n", "Full Name", r.name);
@@ -195,57 +201,57 @@ int findResidentIndex(char studentID[]) {
 void searchResident(void) {
     char id[15];
 
-    printf("Enter Student ID to Search : ");
+    printf("\n  Enter Student ID to Search : ");
     readLine(id, sizeof(id));
 
     int i = findResidentIndex(id);
 
     if (i == -1) {
-        printf(" [!] Resident not found.\n");
+        printf("\n" RED "  [!] Resident not found." RESET "\n");
         return;
     }
 
-    printf(" %-22s : %s\n", "Student ID", residents[i].studentID);
-    printf(" %-22s : %s\n", "Full Name", residents[i].name);
-    printf(" %-22s : %s\n", "Room No", residents[i].roomNo);
-    printf(" %-22s : %d-Person\n", "Room Type", residents[i].roomCapacity);
-    printf(" %-22s : %d\n", "Appliance Quantity", residents[i].applianceQty);
-    printf(" %-22s : %s\n", "Appliance Type", residents[i].applianceType);
-    printf(" %-22s : %s\n", "Appliance Brand", residents[i].applianceBrand);
-    printf(" %-22s : RM %.2f\n", "Total Fee", residents[i].totalFee);
+    printf("\n  %-22s : %s\n", "Student ID", residents[i].studentID);
+    printf("  %-22s : %s\n", "Full Name", residents[i].name);
+    printf("  %-22s : %s\n", "Room No", residents[i].roomNo);
+    printf("  %-22s : %d-Person\n", "Room Type", residents[i].roomCapacity);
+    printf("  %-22s : %d\n", "Appliance Quantity", residents[i].applianceQty);
+    printf("  %-22s : %s\n", "Appliance Type", residents[i].applianceType);
+    printf("  %-22s : %s\n", "Appliance Brand", residents[i].applianceBrand);
+    printf("  %-22s : RM %.2f\n", "Total Fee", residents[i].totalFee);
 }
 
 // 10. updateResident()
 void updateResident(void) {
     char id[15];
 
-    printf("Enter Student ID to update: ");
+    printf("\n  Enter Student ID to update: ");
     readLine(id, sizeof(id));
 
     // Find a match
     int i = findResidentIndex(id);
     if (i == -1) {
-        printf(" [!] Resident not found.\n");
+        printf("\n" RED "  [!] Resident not found." RESET "\n");
         return;
     }
 
     // If student's record exists
     int choice = 0;
-    printf("\n Updating record of %s\n", residents[i].name);
-    printf(" [1] Room Number\n");
-    printf(" [2] Room Type\n");
-    printf(" [3] Appliance Details\n");
-    printf(" Enter choice [1-3] : ");
+    printf("\n  Updating record of %s\n", residents[i].name);
+    printf("  [1] Room Number\n");
+    printf("  [2] Room Type\n");
+    printf("  [3] Appliance Details\n");
+    printf("  Enter choice [1-3] : ");
     if (scanf("%d", &choice) != 1) choice = 0;
     clearInputBuffer();
 
     // [1] Update room number
     if (choice == 1) {
         char room[10];
-        printf("New Room No : ");
+        printf("\n  New Room No : ");
         readLine(room, sizeof(room));
         if (strlen(room) == 0) {
-            printf("  [!] Room number cannot be empty. Please try again.\n");
+            printf("\n" RED "  [!] Room number cannot be empty. Please try again." RESET "\n");
             return;
         }
         strcpy(residents[i].roomNo, room);
@@ -253,12 +259,12 @@ void updateResident(void) {
     // [2] Update room capacity
     else if (choice == 2) {
         int capacity = 0;
-        printf("New Room Type [3/4] : ");
+        printf("\n  New Room Type [3/4] : ");
         if (scanf("%d", &capacity) != 1) capacity = 0;
         clearInputBuffer();
 
         if (capacity != 3 && capacity != 4) {
-            printf("  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00).\n");
+            printf("\n" RED "  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00)." RESET "\n");
             return;
         }
         residents[i].roomCapacity = capacity;
@@ -266,11 +272,11 @@ void updateResident(void) {
     // [3] Update appliance details
     else if (choice == 3) {
         int qty = -1;
-        printf("New Appliance Quantity : ");
+        printf("\n  New Appliance Quantity : ");
         if (scanf("%d", &qty) != 1) qty = -1;
         clearInputBuffer();
         if (qty < 0) {
-            printf("  [!] Invalid input! Enter 0 or a positive number.\n");
+            printf("\n" RED "  [!] Invalid input! Enter 0 or a positive number." RESET "\n");
             return;
         }
         residents[i].applianceQty = qty;
@@ -304,34 +310,34 @@ void updateResident(void) {
             }
         }
     } else {
-        printf(" [!] Invalid Choice.\n");
+        printf("\n" RED "  [!] Invalid Choice." RESET "\n");
         return;
     }
 
     // Re-calculate new total fee
     residents[i].totalFee = calculateHostelFee(residents[i].roomCapacity, residents[i].applianceQty);
-    printf(" [OK] Record Updated. New Total Fee : RM %.2f\n", residents[i].totalFee);
+    printf("\n" GREEN "  [OK] Record Updated. New Total Fee : RM %.2f" RESET "\n", residents[i].totalFee);
 }
 
 // 11. deleteResident()
 void deleteResident(void) {
     char id[15];
 
-    printf("Enter Student ID to delete: ");
+    printf("\n  Enter Student ID to delete: ");
     readLine(id, sizeof(id));
 
     int i = findResidentIndex(id);
     if (i == -1) {
-        printf(" [!] Resident not found.\n");
+        printf("\n" RED "  [!] Resident not found." RESET "\n");
         return;
     }
 
     char confirm[5];
-    printf(" Delete %s (%s)? [Y/N] : ", residents[i].name, residents[i].studentID);
+    printf("\n  Delete %s (%s)? [Y/N] : ", residents[i].name, residents[i].studentID);
     readLine(confirm, sizeof(confirm));
 
     if (confirm[0] != 'Y' && confirm[0] != 'y') {
-        printf(" Delete cancelled.\n");
+        printf("\n  Delete cancelled.\n");
         return;
     }
 
@@ -341,7 +347,7 @@ void deleteResident(void) {
     }
     residentCount--;
 
-    printf(" [OK] Resident deleted.\n");
+    printf("\n" GREEN "  [OK] Resident deleted." RESET "\n");
 }
 //===========================================================================
 
@@ -351,7 +357,7 @@ void deleteResident(void) {
 //===========================================================================
 void generateReport(void) {
     if (residentCount == 0) {
-    printf("\n [!] No resident records available to generate report.\n");
+    printf("\n" RED "  [!] No resident records available to generate report." RESET "\n");
 
     FILE *ftxt = fopen("report.txt", "w");
     if (ftxt != NULL) {
@@ -410,7 +416,7 @@ void generateReport(void) {
     if (saveChoice == 'Y' || saveChoice == 'y') {
         FILE *ftxt = fopen("report.txt", "w");
         if (ftxt == NULL) {
-            printf(" [!] Error: Could not save report.txt.\n");
+            printf("\n" RED "  [!] Error: Could not save report.txt." RESET "\n");
         } else {
             fprintf(ftxt, "+----------------------------------------------------------------------------------------------+\n");
             fprintf(ftxt, "|                              KOLEJCARE COLLEGE SUMMARY REPORT                                |\n");
@@ -439,7 +445,7 @@ void generateReport(void) {
             fprintf(ftxt, "+----------------------------------------------------------------------------------------------+\n");
 
             fclose(ftxt);
-            printf(" [OK] Summary report saved to 'report.txt'.\n");
+            printf("\n" GREEN "  [OK] Summary report saved to 'report.txt'." RESET "\n");
         }
     }
 }
@@ -447,7 +453,7 @@ void generateReport(void) {
 void saveToFile(void) {
     FILE *file = fopen("residents.txt", "w");
     if (file == NULL) {
-        printf(" [!] Error: Could not open residents.txt for saving.\n");
+        printf("\n" RED "  [!] Error: Could not open residents.txt for saving." RESET "\n");
         return;
     }
 
@@ -467,13 +473,13 @@ void saveToFile(void) {
     }
 
     fclose(file);
-    printf("\n [OK] %d Resident records saved to 'residents.txt'.\n", residentCount);
+    printf("\n" GREEN "  [OK] %d Resident records saved to 'residents.txt'." RESET "\n", residentCount);
 }
 
 void loadFromFile(void) {
     FILE *file = fopen("residents.txt", "r");
     if (file == NULL) {
-        printf("\n [!] No existing resident records found. Starting fresh.\n");
+        printf("\n" RED "  [!] No existing resident records found. Starting fresh." RESET "\n");
         return;
     }
 
@@ -504,12 +510,13 @@ void loadFromFile(void) {
     }
 
     fclose(file);
-    printf("\n [OK] Loaded %d Resident records from 'residents.txt'.\n", residentCount);
+    printf("\n" GREEN "  [OK] Loaded %d Resident records from 'residents.txt'." RESET "\n", residentCount);
 }
 
 int main(void) {
     int choice = 0;
 
+    system(""); // lets the Windows terminal show colours
     loadFromFile(); // Auto-load residents.txt
 
     do {
@@ -526,7 +533,7 @@ int main(void) {
         printf("  Enter your choice [1-6]: ");
 
         if (scanf("%d", &choice) != 1) {
-            printf("\n  [!] Invalid choice! Please enter a number from 1 to 6.\n");
+            printf("\n" RED "  [!] Invalid choice! Please enter a number from 1 to 6." RESET "\n");
             clearInputBuffer();
             continue;
         }
@@ -543,7 +550,7 @@ int main(void) {
                 printf("\n  Thank you for using KolejCare. Goodbye!\n\n");
                 break;
             default:
-                printf("\n  [!] Please select a valid option between 1 and 6.\n");
+                printf("\n" RED "  [!] Please select a valid option between 1 and 6." RESET "\n");
         }
     } while (choice != 6);
 
