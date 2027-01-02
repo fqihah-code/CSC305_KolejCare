@@ -99,19 +99,35 @@ public class HostelSystem {
             }
         }
 
-        // 6. appliance type & brand
+        // 6. appliance type & brand (loops once per appliance)
         String applianceType = "None";
         String applianceBrand = "None";
         if (applianceQty > 0) {
-            System.out.printf("  %-22s : ", "Appliance Type");
-            applianceType = sc.nextLine().trim();
-            if (applianceType.isEmpty())
-                applianceType = "N/A";
+            StringBuilder typeBuilder = new StringBuilder();
+            StringBuilder brandBuilder = new StringBuilder();
 
-            System.out.printf("  %-22s : ", "Appliance Brand");
-            applianceBrand = sc.nextLine().trim();
-            if (applianceBrand.isEmpty())
-                applianceBrand = "N/A";
+            for (int a = 0; a < applianceQty; a++) {
+                System.out.println("\n  --- Appliance " + (a + 1) + " of " + applianceQty + " ---");
+
+                System.out.printf("  %-22s : ", "Appliance Type");
+                String tempType = sc.nextLine().trim();
+                if (tempType.isEmpty())
+                    tempType = "N/A";
+
+                System.out.printf("  %-22s : ", "Appliance Brand");
+                String tempBrand = sc.nextLine().trim();
+                if (tempBrand.isEmpty())
+                    tempBrand = "N/A";
+
+                if (a > 0) {
+                    typeBuilder.append(", ");
+                    brandBuilder.append(", ");
+                }
+                typeBuilder.append(tempType);
+                brandBuilder.append(tempBrand);
+            }
+            applianceType = typeBuilder.toString();
+            applianceBrand = brandBuilder.toString();
         }
 
         // 7. subclass object using 7 argument constructor
@@ -248,15 +264,31 @@ public class HostelSystem {
             String type = "None";
             String brand = "None";
             if (qty > 0) {
-                System.out.print("New Appliance Type: ");
-                type = sc.nextLine().trim();
-                if (type.isEmpty())
-                    type = "N/A";
+                StringBuilder typeBuilder = new StringBuilder();
+                StringBuilder brandBuilder = new StringBuilder();
 
-                System.out.print("New Appliance Brand: ");
-                brand = sc.nextLine().trim();
-                if (brand.isEmpty())
-                    brand = "N/A";
+                for (int a = 0; a < qty; a++) {
+                    System.out.println("\n  --- Appliance " + (a + 1) + " of " + qty + " ---");
+
+                    System.out.print("  New Appliance Type  : ");
+                    String tempType = sc.nextLine().trim();
+                    if (tempType.isEmpty())
+                        tempType = "N/A";
+
+                    System.out.print("  New Appliance Brand : ");
+                    String tempBrand = sc.nextLine().trim();
+                    if (tempBrand.isEmpty())
+                        tempBrand = "N/A";
+
+                    if (a > 0) {
+                        typeBuilder.append(", ");
+                        brandBuilder.append(", ");
+                    }
+                    typeBuilder.append(tempType);
+                    brandBuilder.append(tempBrand);
+                }
+                type = typeBuilder.toString();
+                brand = brandBuilder.toString();
             }
 
             residents[i].setApplianceType(type);
@@ -270,6 +302,34 @@ public class HostelSystem {
         }
 
         System.out.printf(" [OK] Record Updated. New Total Fee : RM %.2f%n", residents[i].calculateHostelFee());
+    }
+
+    // deleteResident()
+    public void deleteResident() {
+        System.out.print("Enter Student ID to delete: ");
+        String id = sc.nextLine().trim();
+
+        int i = findResidentIndex(id);
+        if (i == -1) {
+            System.out.println("  [!] Resident not found.");
+            return;
+        }
+
+        System.out.print("  Delete " + residents[i].getName() + " (" + residents[i].getStudentID() + ")? [Y/N] : ");
+        String confirm = sc.nextLine().trim();
+
+        if (!confirm.equalsIgnoreCase("Y")) {
+            System.out.println("  Delete cancelled.");
+            return;
+        }
+
+        for (int j = i; j < residentCount - 1; j++) {
+            residents[j] = residents[j + 1];
+        }
+        residents[residentCount - 1] = null;
+        residentCount--;
+
+        System.out.println("  [OK] Resident deleted.");
     }
     // ========================================================
 
@@ -329,10 +389,54 @@ public class HostelSystem {
         System.out.println(
                 "+----------------------------------------------------------------------------------------------+");
 
+        System.out.print("\nSave this report to report.txt? (Y/N): ");
+        String saveChoice = sc.nextLine().trim();
+
+        if (saveChoice.equalsIgnoreCase("Y")) {
+            try (PrintWriter txt = new PrintWriter(new FileWriter("report.txt"))) {
+                txt.println(
+                        "+----------------------------------------------------------------------------------------------+");
+                txt.println(
+                        "|                              KOLEJCARE COLLEGE SUMMARY REPORT                                |");
+                txt.println(
+                        "+----------------------------------------------------------------------------------------------+");
+                txt.printf("| %-12s | %-20s | %-8s | %-6s | %-15s | %-3s | %-10s |%n",
+                        "Student ID", "Full Name", "Room No", "Type", "Appliance", "Qty", "Total Fee");
+                txt.println(
+                        "+----------------------------------------------------------------------------------------------+");
+
+                for (int i = 0; i < residentCount; i++) {
+                    HostelResident r = residents[i];
+                    txt.printf("| %-12s | %-20.20s | %-8s | %d-Pax  | %-15.15s | %-3d | RM %7.2f |%n",
+                            r.getStudentID(),
+                            r.getName(),
+                            r.getRoomNo(),
+                            r.getRoomCapacity(),
+                            r.getApplianceType(),
+                            r.getApplianceQty(),
+                            r.calculateHostelFee());
+                }
+
+                txt.println(
+                        "+----------------------------------------------------------------------------------------------+");
+                txt.printf("  Total Residents             : %d%n", residentCount);
+                txt.printf("  Triple Room Residents (315) : %d%n", tripleCount);
+                txt.printf("  Quad Room Residents (210)   : %d%n", quadCount);
+                txt.printf("  Total Appliances            : %d%n", totalAppliances);
+                txt.printf("  Total Revenue               : RM %.2f%n", totalRevenue);
+                txt.println(
+                        "+----------------------------------------------------------------------------------------------+");
+                System.out.println("  [OK] Summary report saved to 'report.txt'.");
+            } catch (IOException e) {
+                System.out.println("  [!] Error: Could not save report.txt: " + e.getMessage());
+            }
+        }
     }
 
     public void saveToFile() {
         try (PrintWriter writer = new PrintWriter(new FileWriter(fileName))) {
+            writer.println("StudentID|Name|RoomNo|RoomCapacity|ApplianceType|ApplianceBrand|ApplianceQty|TotalFee");
+
             for (int i = 0; i < residentCount; i++) {
                 HostelResident r = residents[i];
                 writer.printf("%s|%s|%s|%d|%s|%s|%d|%.2f%n",
@@ -366,6 +470,9 @@ public class HostelSystem {
                 line = line.trim();
                 if (line.isEmpty())
                     continue; // Skip empty lines
+
+                if (line.startsWith("StudentID|"))
+                    continue; // Skip header row
 
                 String[] parts = line.split("\\|");
                 if (parts.length == 8) {
@@ -430,8 +537,7 @@ public class HostelSystem {
                     system.updateResident();
                     break;
                 case 4:
-                    // system.deleteResident(); // Uncomment once Harris pushes deleteResident()
-                    System.out.println("\n  [!] Delete feature not added yet.");
+                    system.deleteResident();
                     break;
                 case 5:
                     system.generateReport();
