@@ -1,0 +1,1 @@
+StudentID|Name|RoomNo|RoomCapacity|ApplianceType|ApplianceBrand|ApplianceQty|TotalFee
