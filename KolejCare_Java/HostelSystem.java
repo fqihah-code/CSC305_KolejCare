@@ -28,6 +28,42 @@ public class HostelSystem {
         }
         return -1;
     }
+
+    // Room No & Capacity Safeguard
+    // Reads one line of input; '|' separates fields in residents.txt, so it is not allowed
+    private String readText() {
+        String text = sc.nextLine().trim();
+        if (text.contains("|")) {
+            text = text.replace('|', '/');
+            System.out.println("\n" + RED + "  [!] The '|' symbol is not allowed, changed to '/'." + RESET + "\n");
+        }
+        return text;
+    }
+
+    // Accepts a block letter + 3 digits and returns it as e.g. A100 (null if invalid)
+    private String formatRoomNo(String room) {
+        String clean = room.replace("-", "").replace(" ", "").toUpperCase();
+        return clean.matches("[A-Z][0-9]{3}") ? clean : null;
+    }
+
+    // Checks room type and space; skipIndex = resident being updated (-1 for new)
+    private boolean canJoinRoom(String roomNo, int capacity, int skipIndex) {
+        int count = 0;
+        for (int i = 0; i < residentCount; i++) {
+            if (i != skipIndex && residents[i].getRoomNo().equals(roomNo)) {
+                if (residents[i].getRoomCapacity() != capacity) {
+                    System.out.println("\n" + RED + "  [!] Room " + roomNo + " is a " + residents[i].getRoomCapacity() + "-person room." + RESET + "\n");
+                    return false;
+                }
+                count++;
+            }
+        }
+        if (count >= capacity) {
+            System.out.println("\n" + RED + "  [!] Room " + roomNo + " is already full (" + count + "/" + capacity + ")." + RESET + "\n");
+            return false;
+        }
+        return true;
+    }
     // ========================================================
 
     public void addResident() {
@@ -44,7 +80,7 @@ public class HostelSystem {
         String studentID;
         while (true) {
             System.out.printf("  %-22s : ", "Student ID");
-            studentID = sc.nextLine().trim();
+            studentID = readText();
             if (studentID.isEmpty()) {
                 System.out.println("\n" + RED + "  [!] Student ID cannot be empty. Please try again." + RESET + "\n");
             } else if (findResidentIndex(studentID) != -1) {
@@ -58,36 +94,39 @@ public class HostelSystem {
         String name;
         do {
             System.out.printf("  %-22s : ", "Full Name");
-            name = sc.nextLine().trim();
+            name = readText();
             if (name.isEmpty()) {
                 System.out.println("\n" + RED + "  [!] Name cannot be empty. Please try again." + RESET + "\n");
             }
         } while (name.isEmpty());
 
-        // 3. room number
+        // Redo/Loop Room Number and Room Type
         String roomNo;
-        do {
-            System.out.printf("  %-22s : ", "Room No (ex: B-204)");
-            roomNo = sc.nextLine().trim();
-            if (roomNo.isEmpty()) {
-                System.out.println("\n" + RED + "  [!] Room number cannot be empty. Please try again." + RESET + "\n");
-            }
-        } while (roomNo.isEmpty());
-
-        // 4. room capacity
         int roomCapacity;
-        while (true) {
-            System.out.printf("  %-22s : ", "Room Type [3/4]");
-            try {
-                roomCapacity = Integer.parseInt(sc.nextLine().trim());
-                if (roomCapacity == 3 || roomCapacity == 4) {
-                    break;
+        do {
+            // 3. room number
+            do {
+                System.out.printf("  %-22s : ", "Room No (ex: A100)");
+                roomNo = formatRoomNo(sc.nextLine().trim());
+                if (roomNo == null) {
+                    System.out.println("\n" + RED + "  [!] Use a block letter and 3 digits, e.g. A100." + RESET + "\n");
                 }
-                System.out.println("\n" + RED + "  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00)." + RESET + "\n");
-            } catch (NumberFormatException e) {
-                System.out.println("\n" + RED + "  [!] Invalid input! Please enter a number (3 or 4)." + RESET + "\n");
+            } while (roomNo == null);
+
+            // 4. room capacity
+            while (true) {
+                System.out.printf("  %-22s : ", "Room Type [3/4]");
+                try {
+                    roomCapacity = Integer.parseInt(sc.nextLine().trim());
+                    if (roomCapacity == 3 || roomCapacity == 4) {
+                        break;
+                    }
+                    System.out.println("\n" + RED + "  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00)." + RESET + "\n");
+                } catch (NumberFormatException e) {
+                    System.out.println("\n" + RED + "  [!] Invalid input! Please enter a number (3 or 4)." + RESET + "\n");
+                }
             }
-        }
+        } while (!canJoinRoom(roomNo, roomCapacity, -1));
 
         // 5. appliance quantity
         int applianceQty;
@@ -115,12 +154,12 @@ public class HostelSystem {
                 System.out.println("\n  --- Appliance " + (a + 1) + " of " + applianceQty + " ---");
 
                 System.out.printf("  %-22s : ", "Appliance Type");
-                String tempType = sc.nextLine().trim();
+                String tempType = readText();
                 if (tempType.isEmpty())
                     tempType = "N/A";
 
                 System.out.printf("  %-22s : ", "Appliance Brand");
-                String tempBrand = sc.nextLine().trim();
+                String tempBrand = readText();
                 if (tempBrand.isEmpty())
                     tempBrand = "N/A";
 
@@ -215,12 +254,16 @@ public class HostelSystem {
         if (choice.equals("1")) {
             String room;
             System.out.print("\n  New Room No: ");
-            room = sc.nextLine().trim();
+            room = formatRoomNo(sc.nextLine().trim());
 
-            if (room.isEmpty()) {
-                System.out.println("\n" + RED + "  [!] Room number cannot be empty. Please try again." + RESET);
+            // Check room number format
+            if (room == null) {
+                System.out.println("\n" + RED + "  [!] Use a block letter and 3 digits, e.g. A100." + RESET);
                 return;
             }
+            // Check room type & space in the new room
+            if (!canJoinRoom(room, residents[i].getRoomCapacity(), i))
+                return;
             residents[i].setRoomNo(room);
         }
 
@@ -239,6 +282,10 @@ public class HostelSystem {
                 System.out.println("\n" + RED + "  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00)." + RESET);
                 return;
             }
+
+            // Check roommates' room type & available space
+            if (!canJoinRoom(residents[i].getRoomNo(), capacity, i))
+                return;
 
             HostelResident old = residents[i];
             if (capacity == 3) {
@@ -276,12 +323,12 @@ public class HostelSystem {
                     System.out.println("\n  --- Appliance " + (a + 1) + " of " + qty + " ---");
 
                     System.out.print("  New Appliance Type  : ");
-                    String tempType = sc.nextLine().trim();
+                    String tempType = readText();
                     if (tempType.isEmpty())
                         tempType = "N/A";
 
                     System.out.print("  New Appliance Brand : ");
-                    String tempBrand = sc.nextLine().trim();
+                    String tempBrand = readText();
                     if (tempBrand.isEmpty())
                         tempBrand = "N/A";
 
@@ -488,6 +535,13 @@ public class HostelSystem {
                     String appType = parts[4];
                     String appBrand = parts[5];
                     int appQty = Integer.parseInt(parts[6]);
+
+                    // Standardise room no from older records
+                    if (formatRoomNo(roomNo) != null)
+                        roomNo = formatRoomNo(roomNo);
+                    // Warn about records saved before the room limit existed
+                    if ((capacity == 3 || capacity == 4) && !canJoinRoom(roomNo, capacity, -1))
+                        System.out.println("  Please update or delete the record of " + id + ".");
 
                     if (capacity == 3) {
                         residents[residentCount] = new TripleRoomResident(id, name, roomNo, capacity, appType, appBrand,

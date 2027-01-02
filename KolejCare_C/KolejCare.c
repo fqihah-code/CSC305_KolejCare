@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 #define MAX 100
 #define FEE_TRIPLE 315.00f
@@ -32,6 +33,10 @@ void readLine(char *buffer, int size);
 float calculateHostelFee(int roomCapacity, int applianceQty);
 void addResident(void);
 
+// Room No & Capacity Safeguard
+int formatRoomNo(char room[]);
+int canJoinRoom(char roomNo[], int capacity, int skipIndex);
+
 int findResidentIndex(char studentID[]);
 void searchResident(void);
 void updateResident(void);
@@ -56,12 +61,58 @@ void readLine(char *buffer, int size) {
             clearInputBuffer();
         }
     }
+
+    // '|' separates fields in residents.txt, so it is not allowed in any input
+    if (strchr(buffer, '|') != NULL) {
+        char *p;
+        while ((p = strchr(buffer, '|')) != NULL) {
+            *p = '/';
+        }
+        printf("\n" RED "  [!] The '|' symbol is not allowed, changed to '/'." RESET "\n\n");
+    }
 }
 
 // Value-returning function: computes total semester hostel fee
 float calculateHostelFee(int roomCapacity, int applianceQty) {
     float baseFee = (roomCapacity == 3) ? FEE_TRIPLE : FEE_QUAD;
     return baseFee + (applianceQty * FEE_ITEM);
+}
+
+// Accepts a block letter + 3 digits and saves it as e.g. A100
+int formatRoomNo(char room[]) {
+    char clean[5];
+    int i, n = 0;
+    for (i = 0; room[i] != '\0'; i++) {
+        if (room[i] == '-' || room[i] == ' ') continue;
+        if (n == 4) return 0;
+        clean[n++] = toupper((unsigned char)room[i]);
+    }
+    if (n != 4 || !isalpha((unsigned char)clean[0])) return 0;
+    for (i = 1; i < 4; i++) {
+        if (!isdigit((unsigned char)clean[i])) return 0;
+    }
+    clean[4] = '\0';
+    strcpy(room, clean);
+    return 1;
+}
+
+// Checks room type and space; skipIndex = resident being updated (-1 for new)
+int canJoinRoom(char roomNo[], int capacity, int skipIndex) {
+    int i, count = 0;
+    for (i = 0; i < residentCount; i++) {
+        if (i != skipIndex && strcmp(residents[i].roomNo, roomNo) == 0) {
+            if (residents[i].roomCapacity != capacity) {
+                printf("\n" RED "  [!] Room %s is a %d-person room." RESET "\n\n", roomNo, residents[i].roomCapacity);
+                return 0;
+            }
+            count++;
+        }
+    }
+    if (count >= capacity) {
+        printf("\n" RED "  [!] Room %s is already full (%d/%d)." RESET "\n\n", roomNo, count, capacity);
+        return 0;
+    }
+    return 1;
 }
 
 // Add new resident record with input validation
@@ -99,26 +150,31 @@ void addResident(void) {
         }
     } while (strlen(r.name) == 0);
 
-    // 3. Room Number
+    // Redo/Loop Room Number and Room Type (if full)
     do {
-        printf("  %-22s : ", "Room No (ex: B-204)");
-        readLine(r.roomNo, sizeof(r.roomNo));
-        if (strlen(r.roomNo) == 0) {
-            printf("\n" RED "  [!] Room number cannot be empty. Please try again." RESET "\n\n");
-        }
-    } while (strlen(r.roomNo) == 0);
+        // 3. Room Number
+        int valid;
+        do {
+            printf("  %-22s : ", "Room No (ex: A100)");
+            readLine(r.roomNo, sizeof(r.roomNo));
+            valid = formatRoomNo(r.roomNo);
+            if (!valid) {
+                printf("\n" RED "  [!] Use a block letter and 3 digits, e.g. A100." RESET "\n\n");
+            }
+        } while (!valid);
 
-    // 4. Room Capacity (only 3 or 4 allowed)
-    while (1) {
-        printf("  %-22s : ", "Room Type [3/4]");
-        if (scanf("%d", &r.roomCapacity) != 1 || (r.roomCapacity != 3 && r.roomCapacity != 4)) {
-            printf("\n" RED "  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00)." RESET "\n\n");
-            clearInputBuffer();
-        } else {
-            clearInputBuffer();
-            break;
+        // 4. Room Capacity (only 3 or 4 allowed)
+        while (1) {
+            printf("  %-22s : ", "Room Type [3/4]");
+            if (scanf("%d", &r.roomCapacity) != 1 || (r.roomCapacity != 3 && r.roomCapacity != 4)) {
+                printf("\n" RED "  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00)." RESET "\n\n");
+                clearInputBuffer();
+            } else {
+                clearInputBuffer();
+                break;
+            }
         }
-    }
+    } while (!canJoinRoom(r.roomNo, r.roomCapacity, -1));
 
     // 5. Appliance Quantity
     while (1) {
@@ -250,10 +306,14 @@ void updateResident(void) {
         char room[10];
         printf("\n  New Room No : ");
         readLine(room, sizeof(room));
-        if (strlen(room) == 0) {
-            printf("\n" RED "  [!] Room number cannot be empty. Please try again." RESET "\n");
+        
+        // Check room number format
+        if (!formatRoomNo(room)) {
+            printf("\n" RED "  [!] Use a block letter and 3 digits, e.g. A100." RESET "\n");
             return;
         }
+        // Check room type & space in the new room
+        if (!canJoinRoom(room, residents[i].roomCapacity, i)) return;
         strcpy(residents[i].roomNo, room);
     }
     // [2] Update room capacity
@@ -267,6 +327,8 @@ void updateResident(void) {
             printf("\n" RED "  [!] Invalid input! Enter 3 (RM315.00) or 4 (RM210.00)." RESET "\n");
             return;
         }
+        // Check roommates room type & available space
+        if (!canJoinRoom(residents[i].roomNo, capacity, i)) return;
         residents[i].roomCapacity = capacity;
     }
     // [3] Update appliance details
@@ -503,6 +565,13 @@ void loadFromFile(void) {
                    &r.totalFee) == 8) {
             if ((r.roomCapacity == 3 || r.roomCapacity == 4) && r.applianceQty >= 0) {
                 r.totalFee = calculateHostelFee(r.roomCapacity, r.applianceQty);
+
+                // Standardise room no from older records
+                formatRoomNo(r.roomNo);
+                // warn about records saved before the room limit existed
+                if (!canJoinRoom(r.roomNo, r.roomCapacity, -1)) {
+                    printf("  Please update or delete the record of %s.\n", r.studentID);
+                }
                 residents[residentCount] = r;
                 residentCount++;
             }
